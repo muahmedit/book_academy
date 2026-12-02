@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Digital Library</title>
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('home') }}">Home</a> |
+    <a href="{{ url_for('add_author') }}">Add Author</a> |
+    <a href="{{ url_for('add_book') }}">Add Book</a>
+  </nav>
+
+  <h1>Library Catalog</h1>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for msg in messages %}
+        <p style="color: green;"><strong>{{ msg }}</strong></p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="GET" action="{{ url_for('home') }}">
+    <input type="hidden" name="sort" value="{{ current_sort }}" />
+    <label for="search">Search by title:</label>
+    <input
+      type="text"
+      id="search"
+      name="search"
+      value="{{ search_query }}"
+      placeholder="Enter keyword or phrase..."
+    />
+    <button type="submit">Search</button>
+    {% if search_query %}
+      <a href="{{ url_for('home', sort=current_sort) }}">Clear</a>
+    {% endif %}
+  </form>
+
+  <br />
+
+  <div>
+    <strong>Sort by:</strong>
+    <a href="{{ url_for('home', sort='title', search=search_query) }}">
+      {% if current_sort == 'title' %}<strong>Title</strong>{% else %}Title{% endif %}
+    </a>
+    |
+    <a href="{{ url_for('home', sort='author', search=search_query) }}">
+      {% if current_sort == 'author' %}<strong>Author Name</strong>{% else %}Author Name{% endif %}
+    </a>
+  </div>
+
+  <hr />
+
+  {% if not books %}
+    {% if search_query %}
+      <p>No books found matching "<strong>{{ search_query }}</strong>".</p>
+    {% else %}
+      <p>Your library has no books yet. <a href="{{ url_for('add_book') }}">Add a book</a>.</p>
+    {% endif %}
+  {% else %}
+    <ul style="list-style: none; padding: 0;">
+      {% for book in books %}
+        <li style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+          <img
+            src="https://covers.openlibrary.org/b/isbn/{{ book.isbn }}-M.jpg"
+            alt="Cover of {{ book.title }}"
+            width="80"
+          />
+          <div>
+            <div>
+              <strong>{{ book.title }}</strong>
+              {% if book.publication_year %}({{ book.publication_year }}){% endif %}
+            </div>
+            <div>Author: {{ book.author.name }}</div>
+            <div>ISBN: {{ book.isbn }}</div>
+            <form
+              method="POST"
+              action="{{ url_for('delete_book', book_id=book.id) }}"
+              style="margin-top: 8px;"
+            >
+              <button type="submit">Delete Book</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</body>
+</html>

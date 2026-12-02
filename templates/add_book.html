@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Add Book</title>
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('home') }}">Home</a> |
+    <a href="{{ url_for('add_author') }}">Add Author</a> |
+    <a href="{{ url_for('add_book') }}">Add Book</a>
+  </nav>
+
+  <h1>Add Book</h1>
+
+  {% if message %}
+    <p style="color: green;">{{ message }}</p>
+  {% endif %}
+  {% if error %}
+    <p style="color: red;">{{ error }}</p>
+  {% endif %}
+
+  {% if not authors %}
+    <p>No authors found. <a href="{{ url_for('add_author') }}">Add an author first</a>.</p>
+  {% else %}
+    <form method="POST" action="{{ url_for('add_book') }}">
+      <div>
+        <label for="title">Title:</label><br />
+        <input type="text" id="title" name="title" required />
+      </div>
+      <br />
+      <div>
+        <label for="isbn">ISBN:</label><br />
+        <input type="text" id="isbn" name="isbn" required placeholder="e.g. 9780140328721" />
+      </div>
+      <br />
+      <div>
+        <label for="publication_year">Publication Year:</label><br />
+        <input type="number" id="publication_year" name="publication_year" placeholder="e.g. 1988" />
+      </div>
+      <br />
+      <div>
+        <label for="author_id">Author:</label><br />
+        <select id="author_id" name="author_id" required>
+          <option value="">-- Select an Author --</option>
+          {% for author in authors %}
+            <option value="{{ author.id }}">{{ author.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <br />
+      <button type="submit">Add Book</button>
+    </form>
+  {% endif %}
+</body>
+</html>
